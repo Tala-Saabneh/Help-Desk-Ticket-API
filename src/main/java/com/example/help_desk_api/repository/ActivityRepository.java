@@ -1,7 +1,7 @@
-package com.example.helpdesk.repository;
+package com.example.help_desk_api.repository;
 
-import com.example.helpdesk.document.ActivityEvent;
-import com.example.helpdesk.enums.ActivityType;
+import com.example.help_desk_api.document.ActivityEvent;
+import com.example.help_desk_api.enums.ActivityType;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;

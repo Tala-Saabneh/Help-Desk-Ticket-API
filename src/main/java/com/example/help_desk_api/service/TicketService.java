@@ -1,21 +1,21 @@
 
-package com.example.helpdesk.service;
+package com.example.help_desk_api.service;
 
-import com.example.helpdesk.document.TicketComment;
-import com.example.helpdesk.dto.request.AddCommentRequest;
-import com.example.helpdesk.dto.request.CreateTicketRequest;
-import com.example.helpdesk.entity.Ticket;
-import com.example.helpdesk.entity.User;
-import com.example.helpdesk.enums.ActivityType;
-import com.example.helpdesk.enums.Priority;
-import com.example.helpdesk.enums.TicketStatus;
-import com.example.helpdesk.enums.UserRole;
-import com.example.helpdesk.event.TicketActivityEvent;
-import com.example.helpdesk.exception.BusinessRuleException;
-import com.example.helpdesk.exception.ResourceNotFoundException;
-import com.example.helpdesk.repository.TicketCommentRepository;
-import com.example.helpdesk.repository.TicketRepository;
-import com.example.helpdesk.repository.UserRepository;
+import com.example.help_desk_api.document.TicketComment;
+import com.example.help_desk_api.dto.request.AddCommentRequest;
+import com.example.help_desk_api.dto.request.CreateTicketRequest;
+import com.example.help_desk_api.entity.Ticket;
+import com.example.help_desk_api.entity.User;
+import com.example.help_desk_api.enums.ActivityType;
+import com.example.help_desk_api.enums.Priority;
+import com.example.help_desk_api.enums.TicketStatus;
+import com.example.help_desk_api.enums.UserRole;
+import com.example.help_desk_api.event.TicketActivityEvent;
+import com.example.help_desk_api.exception.BusinessRuleException;
+import com.example.help_desk_api.exception.ResourceNotFoundException;
+import com.example.help_desk_api.repository.TicketCommentRepository;
+import com.example.help_desk_api.repository.TicketRepository;
+import com.example.help_desk_api.repository.UserRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

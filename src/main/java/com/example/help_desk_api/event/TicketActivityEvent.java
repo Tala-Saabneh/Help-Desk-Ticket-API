@@ -1,5 +1,5 @@
-package com.example.helpdesk.event;
-import com.example.helpdesk.enums.ActivityType;
+package com.example.help_desk_api.event;
+import com.example.help_desk_api.enums.ActivityType;
 import java.time.LocalDateTime;
 public class TicketActivityEvent {
 

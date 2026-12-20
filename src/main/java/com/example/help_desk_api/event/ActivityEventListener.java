@@ -1,7 +1,7 @@
-package com.example.helpdesk.event;
+package com.example.help_desk_api.event;
 
-import com.example.helpdesk.document.ActivityEvent;
-import com.example.helpdesk.repository.ActivityRepository;
+import com.example.help_desk_api.document.ActivityEvent;
+import com.example.help_desk_api.repository.ActivityRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

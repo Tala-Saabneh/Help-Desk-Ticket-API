@@ -1,4 +1,4 @@
-package com.example.helpdesk.enums;
+package com.example.help_desk_api.enums;
 
 
 public enum ActivityType{

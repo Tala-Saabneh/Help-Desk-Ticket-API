@@ -1,7 +1,7 @@
-package com.example.helpdesk.repository;
+package com.example.help_desk_api.repository;
 
-import com.example.helpdesk.entity.Ticket;
-import com.example.helpdesk.enums.TicketStatus;
+import com.example.help_desk_api.entity.Ticket;
+import com.example.help_desk_api.enums.TicketStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDateTime;

@@ -1,6 +1,6 @@
-package com.example.helpdesk.mapper;
-import com.example.helpdesk.document.TicketComment;
-import com.example.helpdesk.dto.response.CommentResponse;
+package com.example.help_desk_api.mapper;
+import com.example.help_desk_api.document.TicketComment;
+import com.example.help_desk_api.dto.response.CommentResponse;
 import org.springframework.stereotype.Component;
 
 @Component

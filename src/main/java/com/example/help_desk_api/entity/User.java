@@ -1,6 +1,6 @@
 
-package com.example.helpdesk.entity;
-import com.example.helpdesk.enums.UserRole;
+package com.example.help_desk_api.entity;
+import com.example.help_desk_api.enums.UserRole;
 import jakarta.persistence.*;
 
 @Entity 

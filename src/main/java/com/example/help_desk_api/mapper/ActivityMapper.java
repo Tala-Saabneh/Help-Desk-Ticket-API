@@ -1,7 +1,7 @@
-package com.example.helpdesk.mapper;
+package com.example.help_desk_api.mapper;
 
-import com.example.helpdesk.document.ActivityEvent;
-import com.example.helpdesk.dto.response.ActivityResponse;
+import com.example.help_desk_api.document.ActivityEvent;
+import com.example.help_desk_api.dto.response.ActivityResponse;
 import org.springframework.stereotype.Component;
 
 @Component

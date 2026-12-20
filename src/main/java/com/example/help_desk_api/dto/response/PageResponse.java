@@ -1,4 +1,4 @@
-package com.example.helpdesk.dto.response;
+package com.example.help_desk_api.dto.response;
 import java.util.List;
 
 public class PageResponse<T> {

@@ -1,5 +1,5 @@
-package com.example.helpdesk.dto.request;
-import com.example.helpdesk.enums.Priority;
+package com.example.help_desk_api.dto.request;
+import com.example.help_desk_api.enums.Priority;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 

@@ -1,6 +1,6 @@
 
-package com.example.helpdesk.exception;
-import com.example.helpdesk.dto.response.ErrorResponse;
+package com.example.help_desk_api.exception;
+import com.example.help_desk_api.dto.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

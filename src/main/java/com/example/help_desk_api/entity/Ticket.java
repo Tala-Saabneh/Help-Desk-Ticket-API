@@ -1,7 +1,7 @@
-package com.example.helpdesk.entity;
+package com.example.help_desk_api.entity;
 
-import com.example.helpdesk.enums.Priority;
-import com.example.helpdesk.enums.TicketStatus;
+import com.example.help_desk_api.enums.Priority;
+import com.example.help_desk_api.enums.TicketStatus;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

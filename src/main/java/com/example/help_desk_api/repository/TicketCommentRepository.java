@@ -1,5 +1,5 @@
-package com.example.helpdesk.repository;
-import com.example.helpdesk.document.TicketComment;
+package com.example.help_desk_api.repository;
+import com.example.help_desk_api.document.TicketComment;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;

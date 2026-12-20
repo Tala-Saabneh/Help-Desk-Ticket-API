@@ -1,10 +1,10 @@
-package com.example.helpdesk.scheduler;
-import com.example.helpdesk.document.ActivityEvent;
-import com.example.helpdesk.entity.Ticket;
-import com.example.helpdesk.enums.ActivityType;
-import com.example.helpdesk.enums.TicketStatus;
-import com.example.helpdesk.repository.ActivityRepository;
-import com.example.helpdesk.repository.TicketRepository;
+package com.example.help_desk_api.scheduler;
+import com.example.help_desk_api.document.ActivityEvent;
+import com.example.help_desk_api.entity.Ticket;
+import com.example.help_desk_api.enums.ActivityType;
+import com.example.help_desk_api.enums.TicketStatus;
+import com.example.help_desk_api.repository.ActivityRepository;
+import com.example.help_desk_api.repository.TicketRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,6 +1,6 @@
-package com.example.helpdesk.dto.response;
+package com.example.help_desk_api.dto.response;
 
-import com.example.helpdesk.enums.ActivityType;
+import com.example.help_desk_api.enums.ActivityType;
 import java.time.LocalDateTime;
 
 public class ActivityResponse {

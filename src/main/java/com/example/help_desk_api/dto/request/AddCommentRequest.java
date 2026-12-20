@@ -1,4 +1,4 @@
-package com.example.helpdesk.dto.request;
+package com.example.help_desk_api.dto.request;
 import jakarta.validation.constraints.NotBlank;
 
 public class AddCommentRequest {

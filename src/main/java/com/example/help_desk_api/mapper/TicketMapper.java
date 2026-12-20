@@ -1,6 +1,6 @@
-package com.example.helpdesk.mapper;
-import com.example.helpdesk.dto.response.TicketResponse;
-import com.example.helpdesk.entity.Ticket;
+package com.example.help_desk_api.mapper;
+import com.example.help_desk_api.dto.response.TicketResponse;
+import com.example.help_desk_api.entity.Ticket;
 import org.springframework.stereotype.Component;
 
 @Component

@@ -1,6 +1,6 @@
-package com.example.helpdesk.dto.response;
-import com.example.helpdesk.enums.Priority;
-import com.example.helpdesk.enums.TicketStatus;
+package com.example.help_desk_api.dto.response;
+import com.example.help_desk_api.enums.Priority;
+import com.example.help_desk_api.enums.TicketStatus;
 import java.time.LocalDateTime;
 
 public class TicketResponse {

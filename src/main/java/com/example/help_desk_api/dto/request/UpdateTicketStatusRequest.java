@@ -1,7 +1,7 @@
 
-package com.example.helpdesk.dto.request;
+package com.example.help_desk_api.dto.request;
 
-import com.example.helpdesk.enums.TicketStatus;
+import com.example.help_desk_api.enums.TicketStatus;
 import jakarta.validation.constraints.NotNull;
 
 public class UpdateTicketStatusRequest {

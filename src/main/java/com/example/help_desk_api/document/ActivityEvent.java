@@ -1,6 +1,6 @@
-package com.example.helpdesk.document;
+package com.example.help_desk_api.document;
 
-import com.example.helpdesk.enums.ActivityType;
+import com.example.help_desk_api.enums.ActivityType;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
