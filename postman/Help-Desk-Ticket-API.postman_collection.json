@@ -1,0 +1,699 @@
+{
+  "info": {
+    "name": "Help Desk Ticket API",
+    "description": "End-to-end tests for /api/v1/tickets. Run the whole collection in order with the Collection Runner.\n\nBefore running: the users table must contain an ADMIN, an AGENT and a REQUESTER. Set their ids in the collection variables adminId, agentId, requesterId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081/api/v1" },
+    { "key": "adminId", "value": "1" },
+    { "key": "agentId", "value": "2" },
+    { "key": "requesterId", "value": "3" },
+    { "key": "ticketId", "value": "" },
+    { "key": "ticketId2", "value": "" }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Response time < 2000ms', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Ticket",
+      "item": [
+        {
+          "name": "Create ticket - success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Location header is set', () => pm.response.to.have.header('Location'));",
+                  "const body = pm.response.json();",
+                  "pm.test('Ticket is OPEN with correct data', () => {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(body.status).to.eql('OPEN');",
+                  "    pm.expect(body.priority).to.eql('HIGH');",
+                  "    pm.expect(body.title).to.eql('Laptop not starting');",
+                  "    pm.expect(body.requesterId).to.eql(Number(pm.collectionVariables.get('requesterId')));",
+                  "    pm.expect(body.assignedAgentId).to.be.null;",
+                  "});",
+                  "pm.collectionVariables.set('ticketId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requester-Id", "value": "{{requesterId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Laptop not starting\",\n  \"description\": \"My laptop shows a black screen after boot\",\n  \"priority\": \"HIGH\"\n}"
+            },
+            "url": "{{baseUrl}}/tickets"
+          }
+        },
+        {
+          "name": "Create second ticket (for claim)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('ticketId2', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requester-Id", "value": "{{requesterId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"VPN connection issue\",\n  \"description\": \"Cannot connect to the company VPN\",\n  \"priority\": \"LOW\"\n}"
+            },
+            "url": "{{baseUrl}}/tickets"
+          }
+        },
+        {
+          "name": "Create ticket - validation error (empty fields)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Validation errors returned for each field', () => {",
+                  "    pm.expect(body.message).to.eql('Validation failed');",
+                  "    pm.expect(body.validationErrors).to.have.property('title');",
+                  "    pm.expect(body.validationErrors).to.have.property('description');",
+                  "    pm.expect(body.validationErrors).to.have.property('priority');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requester-Id", "value": "{{requesterId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"\",\n  \"description\": \"\"\n}" },
+            "url": "{{baseUrl}}/tickets"
+          }
+        },
+        {
+          "name": "Create ticket - non-requester is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Business rule error', () => pm.expect(pm.response.json().error).to.eql('Bad Request'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Requester-Id", "value": "{{agentId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Test\",\n  \"description\": \"Agent tries to create\",\n  \"priority\": \"MEDIUM\"\n}"
+            },
+            "url": "{{baseUrl}}/tickets"
+          }
+        },
+        {
+          "name": "Create ticket - missing X-Requester-Id header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Test\",\n  \"description\": \"No header\",\n  \"priority\": \"LOW\"\n}"
+            },
+            "url": "{{baseUrl}}/tickets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. List Tickets",
+      "item": [
+        {
+          "name": "Get tickets - default paging",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Page structure is correct', () => {",
+                  "    pm.expect(body).to.have.property('content').that.is.an('array');",
+                  "    pm.expect(body).to.have.property('totalElements');",
+                  "    pm.expect(body).to.have.property('totalPages');",
+                  "    pm.expect(body.content.length).to.be.at.most(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tickets?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get tickets - filter by status & priority",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All results match the filter', () => {",
+                  "    pm.response.json().content.forEach(t => {",
+                  "        pm.expect(t.status).to.eql('OPEN');",
+                  "        pm.expect(t.priority).to.eql('HIGH');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tickets?status=OPEN&priority=HIGH",
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"],
+              "query": [
+                { "key": "status", "value": "OPEN" },
+                { "key": "priority", "value": "HIGH" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get tickets - invalid page size",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error message', () => pm.expect(pm.response.json().message).to.include('Page size'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tickets?size=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"],
+              "query": [{ "key": "size", "value": "0" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Assign & Claim",
+      "item": [
+        {
+          "name": "Assign ticket - admin assigns agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Agent is assigned', () => {",
+                  "    pm.expect(pm.response.json().assignedAgentId).to.eql(Number(pm.collectionVariables.get('agentId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Admin-Id", "value": "{{adminId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"agentId\": {{agentId}}\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/assign"
+          }
+        },
+        {
+          "name": "Assign ticket - already assigned",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error message', () => pm.expect(pm.response.json().message).to.eql('Ticket is already assigned'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Admin-Id", "value": "{{adminId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"agentId\": {{agentId}}\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/assign"
+          }
+        },
+        {
+          "name": "Assign ticket - non-admin is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Admin-Id", "value": "{{requesterId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"agentId\": {{agentId}}\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId2}}/assign"
+          }
+        },
+        {
+          "name": "Claim ticket - agent claims",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Agent is assigned', () => {",
+                  "    pm.expect(pm.response.json().assignedAgentId).to.eql(Number(pm.collectionVariables.get('agentId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "X-Agent-Id", "value": "{{agentId}}" }],
+            "url": "{{baseUrl}}/tickets/{{ticketId2}}/claim"
+          }
+        },
+        {
+          "name": "Claim ticket - already assigned",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "X-Agent-Id", "value": "{{agentId}}" }],
+            "url": "{{baseUrl}}/tickets/{{ticketId2}}/claim"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Status & Comments Lifecycle",
+      "item": [
+        {
+          "name": "Status - invalid transition OPEN -> RESOLVED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{agentId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"RESOLVED\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/status"
+          }
+        },
+        {
+          "name": "Status - OPEN -> IN_PROGRESS (assigned agent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ticket is IN_PROGRESS', () => pm.expect(pm.response.json().status).to.eql('IN_PROGRESS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{agentId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/status"
+          }
+        },
+        {
+          "name": "Add comment - assigned agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Comment content matches', () => {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include('Working on it');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{agentId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Working on it, please restart once more.\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments"
+          }
+        },
+        {
+          "name": "Add comment - requester",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{requesterId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Restarted, still the same.\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments"
+          }
+        },
+        {
+          "name": "Add comment - unrelated user is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error message', () => pm.expect(pm.response.json().message).to.include('not allowed'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{adminId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Admin comment\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments"
+          }
+        },
+        {
+          "name": "Add comment - empty content",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('content field error', () => pm.expect(pm.response.json().validationErrors).to.have.property('content'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{agentId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments"
+          }
+        },
+        {
+          "name": "Get comments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Two comments returned', () => pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments"
+          }
+        },
+        {
+          "name": "Status - IN_PROGRESS -> RESOLVED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ticket is RESOLVED', () => pm.expect(pm.response.json().status).to.eql('RESOLVED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{agentId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"RESOLVED\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/status"
+          }
+        },
+        {
+          "name": "Status - agent cannot CLOSE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error message', () => pm.expect(pm.response.json().message).to.include('requester'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{agentId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CLOSED\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/status"
+          }
+        },
+        {
+          "name": "Status - RESOLVED -> CLOSED (requester)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ticket is CLOSED', () => pm.expect(pm.response.json().status).to.eql('CLOSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{requesterId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CLOSED\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/status"
+          }
+        },
+        {
+          "name": "Add comment - closed ticket is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error message', () => pm.expect(pm.response.json().message).to.include('closed'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Actor-Id", "value": "{{requesterId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"One more thing...\"\n}" },
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Activities & Not Found",
+      "item": [
+        {
+          "name": "Get activity timeline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Timeline has events', () => pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/activities"
+          }
+        },
+        {
+          "name": "Ticket not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error body', () => pm.expect(pm.response.json().error).to.eql('Not Found'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tickets/999999/comments"
+          }
+        }
+      ]
+    }
+  ]
+}
