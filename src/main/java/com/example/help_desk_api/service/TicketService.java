@@ -1,6 +1,7 @@
 
 package com.example.help_desk_api.service;
 
+import com.example.help_desk_api.document.ActivityEvent;
 import com.example.help_desk_api.document.TicketComment;
 import com.example.help_desk_api.dto.request.AddCommentRequest;
 import com.example.help_desk_api.dto.request.CreateTicketRequest;
@@ -13,14 +14,19 @@ import com.example.help_desk_api.enums.UserRole;
 import com.example.help_desk_api.event.TicketActivityEvent;
 import com.example.help_desk_api.exception.BusinessRuleException;
 import com.example.help_desk_api.exception.ResourceNotFoundException;
+import com.example.help_desk_api.repository.ActivityRepository;
 import com.example.help_desk_api.repository.TicketCommentRepository;
 import com.example.help_desk_api.repository.TicketRepository;
 import com.example.help_desk_api.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class TicketService {
@@ -29,20 +35,22 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
     private final TicketCommentRepository commentRepository;
+    private final ActivityRepository activityRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     // Constructor
     public TicketService(TicketRepository ticketRepository,
                          UserRepository userRepository,
                          TicketCommentRepository commentRepository,
+                         ActivityRepository activityRepository,
                          ApplicationEventPublisher eventPublisher) {
 
         this.ticketRepository = ticketRepository;
         this.userRepository = userRepository;
         this.commentRepository = commentRepository;
+        this.activityRepository = activityRepository;
         this.eventPublisher = eventPublisher;
     }
-
 
     // ==================== Ticket Creation ====================
 
@@ -97,7 +105,6 @@ public class TicketService {
                 throw new BusinessRuleException("Invalid ticket priority");
         }
     }
-
 
     // ==================== Ticket Assignment ====================
 
@@ -187,7 +194,6 @@ public class TicketService {
         return savedTicket;
     }
 
-
     // ==================== Ticket Status ====================
 
     // Changes the ticket status according to the allowed workflow.
@@ -260,7 +266,6 @@ public class TicketService {
         return savedTicket;
     }
 
-
     // ==================== Ticket Comments ====================
 
     // Adds a comment to an existing ticket and saves it in MongoDB.
@@ -315,8 +320,61 @@ public class TicketService {
         return savedComment;
     }
 
+    // Returns all comments for an existing ticket.
+    @Transactional(readOnly = true)
+    public List<TicketComment> getTicketComments(Long ticketId) {
+
+        ticketRepository.findById(ticketId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Ticket not found"));
+
+        return commentRepository.findByTicketIdOrderByCreatedAtAsc(ticketId);
+    }
 
     // ==================== Activity Events ====================
+
+    // Returns the activity timeline for an existing ticket.
+    @Transactional(readOnly = true)
+    public List<ActivityEvent> getTicketActivities(Long ticketId) {
+
+        ticketRepository.findById(ticketId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Ticket not found"));
+
+        return activityRepository.findByTicketIdOrderByCreatedAtAsc(ticketId);
+    }
+
+    // ==================== Get Tickets with Filtering and Pagination ====================
+
+    // Returns tickets using optional filters and pagination.
+    @Transactional(readOnly = true)
+    public Page<Ticket> getTickets(TicketStatus status,
+                                   Priority priority,
+                                   int page,
+                                   int size) {
+
+        if (page < 0) {
+            throw new BusinessRuleException(
+                    "Page number cannot be negative");
+        }
+
+        if (size < 1 || size > 100) {
+            throw new BusinessRuleException(
+                    "Page size must be between 1 and 100");
+        }
+
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        return ticketRepository.findByFilters(
+                status,
+                priority,
+                pageable
+        );
+    }
 
     // Publishes an event to be saved in MongoDB after SQL transaction commits.
     private void publishActivity(Long ticketId,

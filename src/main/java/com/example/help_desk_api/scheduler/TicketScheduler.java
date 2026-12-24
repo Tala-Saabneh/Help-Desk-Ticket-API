@@ -1,4 +1,6 @@
+
 package com.example.help_desk_api.scheduler;
+
 import com.example.help_desk_api.document.ActivityEvent;
 import com.example.help_desk_api.entity.Ticket;
 import com.example.help_desk_api.enums.ActivityType;
@@ -17,7 +19,8 @@ import java.util.List;
 @Component
 public class TicketScheduler {
 
-    private static final Logger logger =LoggerFactory.getLogger(TicketScheduler.class);
+    private static final Logger logger =
+            LoggerFactory.getLogger(TicketScheduler.class);
 
     private final TicketRepository ticketRepository;
     private final ActivityRepository activityRepository;
@@ -28,18 +31,19 @@ public class TicketScheduler {
         this.activityRepository = activityRepository;
     }
 
-
-    // ==================== Overdue Tickets Check ====================
-
     // Checks overdue tickets every configured period.
     @Scheduled(fixedDelayString = "${ticket.scheduler.fixed-delay:60000}")
     public void checkOverdueTickets() {
+
+        logger.info("Scheduler started checking overdue tickets");
 
         List<Ticket> overdueTickets =
                 ticketRepository.findByStatusInAndDueAtBefore(
                         List.of(TicketStatus.OPEN, TicketStatus.IN_PROGRESS),
                         LocalDateTime.now()
                 );
+
+        logger.info("Found {} overdue tickets", overdueTickets.size());
 
         // Checks each overdue ticket.
         for (Ticket ticket : overdueTickets) {
@@ -64,14 +68,26 @@ public class TicketScheduler {
                     );
 
                     activityRepository.save(warning);
+
+                    logger.info(
+                            "WARNING saved successfully for ticket ID {}",
+                            ticket.getId()
+                    );
+
+                } else {
+                    logger.info(
+                            "WARNING already exists for ticket ID {}",
+                            ticket.getId()
+                    );
                 }
 
             } catch (Exception ex) {
 
-                // Logs the error so the next scheduled run can retry.
+                // Logs the full exception so the next scheduled run can retry.
                 logger.error(
                         "Failed to save warning for ticket ID {}",
-                        ticket.getId()
+                        ticket.getId(),
+                        ex
                 );
             }
         }
