@@ -28,6 +28,11 @@ import com.example.help_desk_api.dto.response.PageResponse;
 import com.example.help_desk_api.enums.Priority;
 import com.example.help_desk_api.enums.TicketStatus;
 import org.springframework.data.domain.Page;
+import com.example.help_desk_api.entity.Ticket;
+import com.example.help_desk_api.dto.response.TicketResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 @RestController
 @RequestMapping("/api/v1/tickets")
 public class TicketController {
@@ -193,5 +198,13 @@ public class TicketController {
 
         return ResponseEntity.ok(response);
     }
+// Gets a ticket by its ID.
+@GetMapping("/{ticketId}")
+public ResponseEntity<TicketResponse> getTicketById(
+        @PathVariable Long ticketId) {
 
+    Ticket ticket = ticketService.getTicketById(ticketId);
+
+    return ResponseEntity.ok(ticketMapper.toResponse(ticket));
+}
 }
