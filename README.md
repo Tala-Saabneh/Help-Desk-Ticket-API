@@ -904,6 +904,36 @@ Example:
   }
 }
 ```
+### MongoDB Indexes
+
+The application uses MongoDB to store ticket comments and activity events. The following indexes improve query performance when retrieving records by ticket ID and sorting them by creation date.
+
+| Collection | Index | Purpose |
+|---|---|---|
+| `ticket_activities` | `{ ticketId: 1, createdAt: 1 }` | Speeds up retrieving ticket activities in chronological order. |
+| `ticket_activities` | `{ ticketId: 1, activityType: 1 }` | Supports checking whether a specific activity type exists for a ticket. |
+| `ticket_comments` | `{ ticketId: 1, createdAt: 1 }` | Speeds up retrieving ticket comments in chronological order. |
+
+#### Creating the Indexes
+
+The index creation commands are provided in `database/mongodb-indexes.js`.
+
+To apply them, connect to MongoDB using `mongosh` and execute:
+
+```javascript
+use helpdesk_db
+```
+
+Then run the commands in `database/mongodb-indexes.js`.
+
+To verify the created indexes:
+
+```javascript
+db.ticket_activities.getIndexes()
+db.ticket_comments.getIndexes()
+```
+
+MongoDB automatically creates the default `_id` index for each collection.
 
 ### Main HTTP Status Codes
 
