@@ -904,29 +904,73 @@ Example:
   }
 }
 ```
-### MongoDB Indexes
+## Database Setup
 
-The application uses MongoDB to store ticket comments and activity events. The following indexes improve query performance when retrieving records by ticket ID and sorting them by creation date.
+The application uses two databases:
+
+- **Microsoft SQL Server:** Stores users and support tickets.
+- **MongoDB:** Stores ticket comments and activity events.
+
+### 1. SQL Server Schema
+
+The SQL Server database is named `helpdesk_db`.
+
+The database schema is provided in:
+
+`database/sql-server-schema.sql`
+
+The script creates the following tables:
+
+| Table | Description |
+|---|---|
+| `users` | Stores user information, including name, email, and role. |
+| `tickets` | Stores ticket details, status, priority, requester, assigned agent, and timestamps. |
+
+The `tickets` table includes two foreign key relationships:
+
+- `requester_id` references `users.id` and is required.
+- `agent_id` references `users.id` and is optional.
+
+**How to create the database:**
+
+1. Open SQL Server Management Studio (SSMS).
+2. Connect to your SQL Server instance.
+3. Open `database/sql-server-schema.sql`.
+4. Execute the script.
+
+Hibernate is configured with `spring.jpa.hibernate.ddl-auto=update` to automatically update the database schema based on the JPA entities when the application starts.
+
+### 2. MongoDB Indexes
+
+MongoDB stores ticket comments and activity events in the following collections:
+
+- `ticket_activities`
+- `ticket_comments`
+
+The index definitions are provided in:
+
+`database/mongodb-indexes.js`
+
+The following indexes are created to improve query performance:
 
 | Collection | Index | Purpose |
 |---|---|---|
-| `ticket_activities` | `{ ticketId: 1, createdAt: 1 }` | Speeds up retrieving ticket activities in chronological order. |
+| `ticket_activities` | `{ ticketId: 1, createdAt: 1 }` | Supports retrieving ticket activities in chronological order. |
 | `ticket_activities` | `{ ticketId: 1, activityType: 1 }` | Supports checking whether a specific activity type exists for a ticket. |
-| `ticket_comments` | `{ ticketId: 1, createdAt: 1 }` | Speeds up retrieving ticket comments in chronological order. |
+| `ticket_comments` | `{ ticketId: 1, createdAt: 1 }` | Supports retrieving ticket comments in chronological order. |
 
-#### Creating the Indexes
+**How to create the indexes:**
 
-The index creation commands are provided in `database/mongodb-indexes.js`.
-
-To apply them, connect to MongoDB using `mongosh` and execute:
+1. Connect to MongoDB using `mongosh`.
+2. Select the application database:
 
 ```javascript
 use helpdesk_db
 ```
 
-Then run the commands in `database/mongodb-indexes.js`.
+3. Execute the commands in `database/mongodb-indexes.js`.
 
-To verify the created indexes:
+**How to verify the indexes:**
 
 ```javascript
 db.ticket_activities.getIndexes()
