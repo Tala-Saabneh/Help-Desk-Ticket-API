@@ -814,6 +814,9 @@ The scheduler checks whether a warning already exists before inserting another o
 
 ```text
 Help-Desk-Ticket-API/
+├── database/
+│   ├── mongodb-indexes.js
+│   └── sql-server-schema.sql
 │
 ├── .mvn/
 │   └── wrapper/
