@@ -392,4 +392,12 @@ public class TicketService {
 
         eventPublisher.publishEvent(event);
     }
+    // Returns a ticket by its ID.
+@Transactional(readOnly = true)
+public Ticket getTicketById(Long ticketId) {
+
+    return ticketRepository.findById(ticketId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Ticket not found"));
+}
 }
